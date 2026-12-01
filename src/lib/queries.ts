@@ -110,7 +110,10 @@ export function useTambahAkun() {
           .select()
           .single(),
       ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['accounts', 'saldo'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['accounts'] });
+      qc.invalidateQueries({ queryKey: ['saldo'] });
+    },
   });
 }
 
@@ -126,7 +129,10 @@ export function useArsipkanAkun() {
           .select()
           .single(),
       ),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['accounts'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['accounts'] });
+      qc.invalidateQueries({ queryKey: ['saldo'] });
+    },
   });
 }
 
