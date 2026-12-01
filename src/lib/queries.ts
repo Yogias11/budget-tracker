@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
 import { akhirBulan } from './format';
 import { antre, kirimAntrean } from './outbox';
@@ -189,6 +189,7 @@ export function useSimpanSaldoAwal() {
 export function useBatasPeriode(month: string) {
   return useQuery({
     queryKey: ['batas', month],
+    placeholderData: keepPreviousData,
     queryFn: async (): Promise<PeriodBounds> => {
       const { data, error } = await supabase
         .from('v_period_bounds')
@@ -212,7 +213,10 @@ export function useTransactions(month: string) {
 
   const q = useQuery({
     queryKey: ['transactions', month, awal, akhir],
-    enabled: !!awal && !!akhir,
+    placeholderData: keepPreviousData,
+    // Saat bulan berganti, batas periode lama sempat tertahan oleh
+    // keepPreviousData. Jangan menjemput rentang itu dengan label bulan baru.
+    enabled: !!awal && !!akhir && batas.data?.month === month,
     queryFn: async () =>
       lempar<TransactionRow[]>(
         await supabase
@@ -275,6 +279,7 @@ export function useHapusTransaksi() {
 export function useRingkasanBulan(month: string) {
   return useQuery({
     queryKey: ['ringkasan', month],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('v_monthly_summary')

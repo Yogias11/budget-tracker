@@ -3,6 +3,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah, formatSigned, formatTanggal } from '../lib/format';
 import {
+  useBatasPeriode,
   useProfile,
   useRekapKategori,
   useRingkasanBulan,
@@ -11,6 +12,7 @@ import {
 } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
 import { RentangPeriode } from '../components/RentangPeriode';
+import { GrafikSaldo } from '../components/GrafikSaldo';
 import { BarList, Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 export function Dashboard() {
@@ -21,6 +23,7 @@ export function Dashboard() {
   const rekap = useRekapKategori(bulan);
   const transaksi = useTransactions(bulan);
   const saldo = useSaldoAkun();
+  const batas = useBatasPeriode(bulan);
 
   const s = ringkasan.data;
   const keluar = (rekap.data ?? []).filter((r) => r.kind === 'pengeluaran');
@@ -91,6 +94,27 @@ export function Dashboard() {
           ) : null}
         </>
       )}
+
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Saldo berjalan</h2>
+          <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+            Sisa uang tiap hari sampai gajian berikutnya
+          </span>
+        </div>
+        {transaksi.isPending || !batas.data ? (
+          <Memuat />
+        ) : (
+          <div style={{ opacity: transaksi.isFetching ? 0.6 : 1, transition: 'opacity 120ms' }}>
+            <GrafikSaldo
+              mulai={batas.data.start_on}
+              selesai={batas.data.end_on}
+              saldoAwal={s?.saldo_awal ?? 0}
+              transaksi={transaksi.data ?? []}
+            />
+          </div>
+        )}
+      </Card>
 
       <div className="split">
         <Card style={{ flexGrow: 2 }}>

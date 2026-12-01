@@ -34,6 +34,13 @@ export function formatTanggal(iso: string): string {
     .format(new Date(y, m - 1, d));
 }
 
+/** "2026-11-27" -> "27 Nov", untuk sumbu grafik yang sempit */
+export function formatTanggalPendek(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short' })
+    .format(new Date(y, m - 1, d));
+}
+
 /** "2026-11-27" -> "Jumat, 27 November 2026" */
 export function formatTanggalPanjang(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
@@ -64,6 +71,21 @@ export function hariIni(): string {
 /** "2026-11-27" -> "2026-11-01" */
 export function awalBulan(iso: string): string {
   return iso.slice(0, 7) + '-01';
+}
+
+const angkaSatuDesimal = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+
+/**
+ * Rupiah yang dipendekkan untuk label sumbu grafik, misalnya "Rp 6,1 jt".
+ * Hanya untuk sumbu; nilai yang dibaca pengguna tetap pakai formatRupiah.
+ */
+export function formatRupiahRingkas(n: number): string {
+  const abs = Math.abs(n);
+  const tanda = n < 0 ? '−' : '';
+  if (abs >= 1_000_000_000) return `${tanda}Rp ${angkaSatuDesimal.format(abs / 1_000_000_000)} m`;
+  if (abs >= 1_000_000) return `${tanda}Rp ${angkaSatuDesimal.format(abs / 1_000_000)} jt`;
+  if (abs >= 1_000) return `${tanda}Rp ${angkaSatuDesimal.format(abs / 1_000)} rb`;
+  return `${tanda}Rp ${angka.format(abs)}`;
 }
 
 /** "2026-11-27" -> "2026-11-30" */
