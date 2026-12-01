@@ -13,11 +13,12 @@ import {
 } from '../components/ui';
 import type { BadgeIntent } from '../components/ui';
 import type { CategoryKind } from '../lib/database.types';
+import { emojiAkun, emojiKategori } from '../lib/emoji';
 
-const kolom: { kind: CategoryKind; judul: string; intent: BadgeIntent; kosong: string }[] = [
-  { kind: 'pemasukan', judul: 'Pemasukan', intent: 'success', kosong: 'Tambahkan misalnya Gaji atau Bonus supaya uang masuk bisa dicatat.' },
-  { kind: 'pengeluaran', judul: 'Pengeluaran', intent: 'danger', kosong: 'Tambahkan misalnya Bahan makan atau Bensin supaya belanja harian bisa dicatat.' },
-  { kind: 'saving', judul: 'Saving', intent: 'neutral', kosong: 'Tambahkan misalnya Dana Darurat supaya uang yang disisihkan tidak terhitung sebagai pengeluaran.' },
+const kolom: { kind: CategoryKind; judul: string; emoji: string; intent: BadgeIntent; kosong: string }[] = [
+  { kind: 'pemasukan', judul: 'Pemasukan', emoji: '💰', intent: 'success', kosong: 'Tambahkan misalnya Gaji atau Bonus supaya uang masuk bisa dicatat.' },
+  { kind: 'pengeluaran', judul: 'Pengeluaran', emoji: '🧾', intent: 'danger', kosong: 'Tambahkan misalnya Bahan makan atau Bensin supaya belanja harian bisa dicatat.' },
+  { kind: 'saving', judul: 'Saving', emoji: '🐷', intent: 'neutral', kosong: 'Tambahkan misalnya Dana Darurat supaya uang yang disisihkan tidak terhitung sebagai pengeluaran.' },
 ];
 
 /** Preferensi yang belum punya tempat di database, disimpan di perangkat. */
@@ -62,7 +63,9 @@ export function SetUp() {
     <>
       <div className="page-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>Set Up</h1>
+          <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>
+            <span aria-hidden="true">🛠️</span> Set Up
+          </h1>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             Kategori dan akun di sini yang mengisi pilihan saat mencatat transaksi.
           </p>
@@ -74,7 +77,9 @@ export function SetUp() {
       {tambahAkun.error ? <PesanGalat error={tambahAkun.error} /> : null}
 
       <Card>
-        <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Kategori</h2>
+        <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+          <span aria-hidden="true">🏷️</span> Kategori
+        </h2>
         {kategori.isPending ? (
           <Memuat />
         ) : (
@@ -84,7 +89,9 @@ export function SetUp() {
               return (
                 <div key={k.kind} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <h3 style={{ fontWeight: 600, fontSize: 15, lineHeight: '22px' }}>{k.judul}</h3>
+                    <h3 style={{ fontWeight: 600, fontSize: 15, lineHeight: '22px' }}>
+                      <span aria-hidden="true">{k.emoji}</span> {k.judul}
+                    </h3>
                     <Badge intent={isi.length ? k.intent : 'neutral'}>
                       {isi.length ? `${isi.length} kategori` : 'Belum ada'}
                     </Badge>
@@ -100,7 +107,12 @@ export function SetUp() {
                           background: 'var(--color-bg-subtle)', fontSize: 13,
                         }}
                       >
-                        {c.name}
+                        <span style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                          <span aria-hidden="true" style={{ fontSize: 16 }}>
+                            {emojiKategori(c.name, c.kind)}
+                          </span>
+                          {c.name}
+                        </span>
                         <IconButton
                           label={`Arsipkan kategori ${c.name}`}
                           name="x"
@@ -151,7 +163,9 @@ export function SetUp() {
 
       <div className="split">
         <Card>
-          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Akun</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+            <span aria-hidden="true">👛</span> Akun
+          </h2>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             Semua “kantong” tempat uang masuk, keluar dan disimpan.
           </p>
@@ -167,6 +181,7 @@ export function SetUp() {
                     padding: '0 4px 0 12px', borderRadius: 8, background: 'var(--color-bg-subtle)',
                   }}
                 >
+                  <span aria-hidden="true" style={{ fontSize: 16 }}>{emojiAkun(a.name)}</span>
                   <span style={{ flexGrow: 1, fontWeight: 500, fontSize: 13 }}>{a.name}</span>
                   <span
                     className="tnum"
@@ -201,7 +216,9 @@ export function SetUp() {
         </Card>
 
         <Card>
-          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Saldo awal {formatBulan(bulan)}</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+            <span aria-hidden="true">🪙</span> Saldo awal {formatBulan(bulan)}
+          </h2>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             Periode <RentangPeriode />
           </p>
@@ -245,7 +262,9 @@ export function SetUp() {
       </div>
 
       <Card style={{ background: 'var(--color-bg-brand-subtle)', boxShadow: 'none' }}>
-        <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Panduan singkat</h2>
+        <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+          <span aria-hidden="true">📖</span> Panduan singkat
+        </h2>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 20 }}>
           {[
             ['Pemasukan', 'Uang yang Anda terima. Semua sumber dana yang masuk ke kantong Anda.'],

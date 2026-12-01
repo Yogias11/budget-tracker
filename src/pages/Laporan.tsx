@@ -35,7 +35,7 @@ export function Laporan() {
       <div className="page-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>
-            Laporan {formatBulan(bulan)}
+            <span aria-hidden="true">📊</span> Laporan {formatBulan(bulan)}
           </h1>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             {adaData
@@ -51,21 +51,22 @@ export function Laporan() {
         <Memuat />
       ) : (
         <div className="stat-grid">
-          <StatTile label="Total pemasukan" value={formatRupiah(s?.pemasukan ?? 0)} note={`${masuk.length} kategori`} dot="var(--color-icon-success)" />
-          <StatTile label="Total pengeluaran" value={formatRupiah(s?.pengeluaran ?? 0)} note={`${keluar.length} kategori`} dot="var(--color-icon-danger)" />
+          <StatTile label="Total pemasukan" emoji="💰" value={formatRupiah(s?.pemasukan ?? 0)} note={`${masuk.length} kategori`} dot="var(--color-icon-success)" />
+          <StatTile label="Total pengeluaran" emoji="🧾" value={formatRupiah(s?.pengeluaran ?? 0)} note={`${keluar.length} kategori`} dot="var(--color-icon-danger)" />
           <StatTile
-            label="Total saving"
+            label="Total saving" emoji="🐷"
             value={formatRupiah(s?.saving ?? 0)}
             note={saving.length === 0 ? 'Belum ada kategori saving' : `${saving.length} kategori`}
             dot="var(--color-icon-accent)"
           />
-          <StatTile label="Total aset lancar" value={formatRupiah(s?.aset_lancar ?? 0)} note="Saldo awal + masuk − keluar − saving" dot="var(--color-icon-brand)" />
+          <StatTile label="Total aset lancar" emoji="🏦" value={formatRupiah(s?.aset_lancar ?? 0)} note="Saldo awal + masuk − keluar − saving" dot="var(--color-icon-brand)" />
         </div>
       )}
 
       {!ringkasan.isPending && !adaData ? (
         <KeadaanKosong
           judul={`Belum ada data untuk ${formatBulan(bulan)}`}
+          emoji="📊"
           pesan="Catat transaksi pertama bulan ini supaya rekapnya muncul di sini."
           aksi={<Link to="/transaksi/baru"><Button icon="plus">Catat transaksi</Button></Link>}
         />
@@ -75,19 +76,25 @@ export function Laporan() {
         <>
           <div className="split">
             <Card>
-              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Rekap pemasukan</h2>
+              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+                <span aria-hidden="true">💰</span> Rekap pemasukan
+              </h2>
               <RekapTabel baris={masuk} total={s?.pemasukan ?? 0} warnaTotal="var(--color-text-success)" />
             </Card>
 
             <Card>
-              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Rekap pengeluaran</h2>
+              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+                <span aria-hidden="true">🧾</span> Rekap pengeluaran
+              </h2>
               <RekapTabel baris={keluar} total={s?.pengeluaran ?? 0} />
             </Card>
           </div>
 
           <Card>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Overview metode pembayaran</h2>
+              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+                <span aria-hidden="true">💳</span> Overview metode pembayaran
+              </h2>
               <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
                 Dari total pengeluaran {formatRupiah(s?.pengeluaran ?? 0)}
               </span>

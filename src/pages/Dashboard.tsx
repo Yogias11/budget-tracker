@@ -13,6 +13,7 @@ import {
 import { PilihBulan } from '../components/PilihBulan';
 import { RentangPeriode } from '../components/RentangPeriode';
 import { GrafikSaldo } from '../components/GrafikSaldo';
+import { emojiKategori } from '../lib/emoji';
 import { BarList, Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 export function Dashboard() {
@@ -37,7 +38,7 @@ export function Dashboard() {
       <div className="page-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>
-            Halo, {profil.data?.display_name ?? 'Saya'}!
+            Halo, {profil.data?.display_name ?? 'Saya'}! <span aria-hidden="true">👋</span>
           </h1>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             Jangan lupa menabung dan mencatat pengeluaran. {formatBulan(bulan)}.{' '}
@@ -58,19 +59,19 @@ export function Dashboard() {
         <>
           <div className="stat-grid">
             <StatTile
-              label="Saldo Awal"
+              label="Saldo Awal" emoji="🪙"
               value={formatRupiah(s?.saldo_awal ?? 0)}
               note={s?.saldo_awal ? undefined : 'Belum diisi di Set Up'}
               dot="var(--color-icon-default)"
             />
             <StatTile
-              label="Pemasukan"
+              label="Pemasukan" emoji="💰"
               value={formatRupiah(s?.pemasukan ?? 0)}
               note={`${masuk.length} kategori`}
               dot="var(--color-icon-success)"
             />
             <StatTile
-              label="Pengeluaran"
+              label="Pengeluaran" emoji="🧾"
               value={formatRupiah(s?.pengeluaran ?? 0)}
               note={
                 s && s.pemasukan > 0
@@ -80,7 +81,7 @@ export function Dashboard() {
               dot="var(--color-icon-danger)"
             />
             <StatTile
-              label="Total Aset"
+              label="Total Aset" emoji="🏦"
               value={formatRupiah(s?.aset_lancar ?? 0)}
               note="Saldo awal + masuk − keluar − saving"
               dot="var(--color-icon-brand)"
@@ -97,7 +98,9 @@ export function Dashboard() {
 
       <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Saldo berjalan</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+            <span aria-hidden="true">📈</span> Saldo berjalan
+          </h2>
           <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             Sisa uang tiap hari sampai gajian berikutnya
           </span>
@@ -119,7 +122,9 @@ export function Dashboard() {
       <div className="split">
         <Card style={{ flexGrow: 2 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 }}>
-            <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Pengeluaran per kategori</h2>
+            <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+              <span aria-hidden="true">🧾</span> Pengeluaran per kategori
+            </h2>
             <span className="tnum" style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
               {formatRupiah(s?.pengeluaran ?? 0)}
             </span>
@@ -145,7 +150,9 @@ export function Dashboard() {
         </Card>
 
         <Card>
-          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Pemasukan</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+            <span aria-hidden="true">💰</span> Pemasukan
+          </h2>
           {masuk.length === 0 ? (
             <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
               Belum ada pemasukan bulan ini.
@@ -162,7 +169,9 @@ export function Dashboard() {
           )}
 
           <div style={{ paddingTop: 12, borderTop: '1px solid var(--color-border-subtle)', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span style={{ fontWeight: 500, fontSize: 12, color: 'var(--color-text-secondary)' }}>Saldo akun</span>
+            <span style={{ fontWeight: 500, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+              <span aria-hidden="true">👛</span> Saldo akun
+            </span>
             {(saldo.data ?? [])
               .filter((a) => !a.archived_at && a.entry_count > 0)
               .map((a) => (
@@ -186,7 +195,9 @@ export function Dashboard() {
 
       <Card>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Catatan keuangan harian</h2>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+            <span aria-hidden="true">📒</span> Catatan keuangan harian
+          </h2>
           <Link to="/transaksi" style={{ fontSize: 13, fontWeight: 500 }}>
             Semua transaksi →
           </Link>
@@ -197,6 +208,7 @@ export function Dashboard() {
         ) : terakhir.length === 0 ? (
           <KeadaanKosong
             judul="Belum ada transaksi"
+            emoji="📝"
             pesan={`Belum ada catatan di ${formatBulan(bulan)}. Mulai dari transaksi pertama Anda.`}
             aksi={
               <Link to="/transaksi/baru">
@@ -211,14 +223,11 @@ export function Dashboard() {
               return (
                 <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <span
-                    style={{
-                      width: 8,
-                      height: 8,
-                      borderRadius: 9999,
-                      flexShrink: 0,
-                      background: masukKas ? 'var(--color-icon-success)' : 'var(--color-icon-brand)',
-                    }}
-                  />
+                    aria-hidden="true"
+                    style={{ fontSize: 18, lineHeight: '22px', flexShrink: 0, width: 22, textAlign: 'center' }}
+                  >
+                    {emojiKategori(t.categories?.name, t.kind)}
+                  </span>
                   <span style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontWeight: 500, fontSize: 13 }}>
                       {t.categories?.name ?? 'Transfer'}

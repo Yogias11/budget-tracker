@@ -4,6 +4,7 @@ import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah, formatSigned, formatTanggalPanjang } from '../lib/format';
 import { useAccounts, useHapusTransaksi, useTransactions } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
+import { emojiKategori } from '../lib/emoji';
 import { RentangPeriode } from '../components/RentangPeriode';
 import {
   Button, Card, IconButton, KeadaanKosong, Memuat, PesanGalat, Select, Tabs, TextInput,
@@ -58,7 +59,9 @@ export function Transaksi() {
     <>
       <div className="page-head">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>Transaksi</h1>
+          <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>
+            <span aria-hidden="true">🧾</span> Transaksi
+          </h1>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             {(baris ?? []).length} catatan di {formatBulan(bulan)}.{' '}
             <RentangPeriode />
@@ -166,15 +169,11 @@ export function Transaksi() {
                       }}
                     >
                       <span
-                        style={{
-                          width: 8, height: 8, borderRadius: 9999, flexShrink: 0,
-                          background: masuk
-                            ? 'var(--color-icon-success)'
-                            : transfer
-                              ? 'var(--color-icon-accent)'
-                              : 'var(--color-icon-brand)',
-                        }}
-                      />
+                        aria-hidden="true"
+                        style={{ fontSize: 18, lineHeight: '22px', flexShrink: 0, width: 22, textAlign: 'center' }}
+                      >
+                        {emojiKategori(t.categories?.name, t.kind)}
+                      </span>
                       <span style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
                         <span style={{ fontWeight: 500, fontSize: 13 }}>
                           {transfer ? 'Transfer antar akun' : (t.categories?.name ?? '—')}

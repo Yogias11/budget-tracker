@@ -168,11 +168,14 @@ export function StatTile({
   value,
   note,
   dot,
+  emoji,
 }: {
   label: string;
   value: string;
   note?: string;
   dot: string;
+  /** Hiasan saja. Ditandai aria-hidden supaya tidak ikut dibacakan. */
+  emoji?: string;
 }) {
   return (
     <div
@@ -188,7 +191,13 @@ export function StatTile({
       }}
     >
       <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ width: 8, height: 8, borderRadius: 9999, background: dot, flexShrink: 0 }} />
+        {emoji ? (
+          <span aria-hidden="true" style={{ fontSize: 14, lineHeight: '14px', flexShrink: 0 }}>
+            {emoji}
+          </span>
+        ) : (
+          <span style={{ width: 8, height: 8, borderRadius: 9999, background: dot, flexShrink: 0 }} />
+        )}
         <span
           style={{
             fontWeight: 500,
@@ -452,10 +461,13 @@ export function KeadaanKosong({
   judul,
   pesan,
   aksi,
+  emoji = '🐣',
 }: {
   judul: string;
   pesan?: string;
   aksi?: ReactNode;
+  /** Hiasan saja, besar dan ramah. Tidak dibacakan pembaca layar. */
+  emoji?: string;
 }) {
   return (
     <div
@@ -471,6 +483,7 @@ export function KeadaanKosong({
         textAlign: 'center',
       }}
     >
+      <span aria-hidden="true" style={{ fontSize: 40, lineHeight: '48px' }}>{emoji}</span>
       <span style={{ fontWeight: 600, fontSize: 16, lineHeight: '24px' }}>{judul}</span>
       {pesan ? (
         <span style={{ maxWidth: 420, fontSize: 13, lineHeight: '18px', color: 'var(--color-text-secondary)' }}>

@@ -7,6 +7,7 @@ import { useOnline } from '../lib/useOnline';
 import { jumlahTertunda, kirimAntrean } from '../lib/outbox';
 import { useQueryClient } from '@tanstack/react-query';
 import { IconButton } from './ui';
+import { LatarEmoji } from './LatarEmoji';
 
 const menu: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Dashboard', icon: 'home' },
@@ -46,6 +47,7 @@ export function AppShell() {
 
   return (
     <div className="shell">
+      <LatarEmoji />
       <header className="topbar">
         <NavLink to="/" className="brand">
           <span className="brand-mark">BT</span>
