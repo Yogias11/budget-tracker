@@ -1,0 +1,225 @@
+/* Tata letak aplikasi. Satu basis kode untuk web dan mobile:
+   di layar lebar jadi sidebar + konten, di layar sempit jadi
+   header atas + tab bar bawah. */
+
+.shell {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--color-bg-default);
+  border-bottom: 1px solid var(--color-border-default);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: inherit;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-bg-brand);
+  color: var(--color-text-inverse);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+}
+
+.sidebar { display: none; }
+
+.wide-only { display: none; }
+
+.main {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 16px 16px calc(132px + env(safe-area-inset-bottom)) 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bottomnav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+  background: var(--color-bg-default);
+  border-top: 1px solid var(--color-border-default);
+}
+
+.navitem {
+  flex: 1;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+
+.navitem[aria-current='page'] {
+  color: var(--color-text-brand);
+  font-weight: 600;
+}
+
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 25;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--color-button-primary-bg);
+  color: var(--color-button-primary-text);
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+  cursor: pointer;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.split > * { flex: 1 1 320px; min-width: 0; }
+
+.table-scroll { overflow-x: auto; }
+
+table.data {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+table.data th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border-default);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+table.data td {
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+table.data tr:last-child td { border-bottom: 0; }
+
+.offline-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: var(--color-bg-warning-subtle);
+  color: var(--color-text-warning);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* ----- Layar lebar ------------------------------------------------------ */
+@media (min-width: 900px) {
+  .body { }
+
+  .sidebar {
+    display: flex;
+    position: sticky;
+    top: 57px;
+    flex-direction: column;
+    gap: 4px;
+    width: 232px;
+    flex-shrink: 0;
+    align-self: stretch;
+    min-height: calc(100vh - 57px);
+    padding: 20px 14px;
+    background: var(--color-bg-default);
+    border-right: 1px solid var(--color-border-default);
+  }
+
+  .sidebar .navitem {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+
+  .sidebar .navitem[aria-current='page'] {
+    background: var(--color-bg-brand-subtle);
+  }
+
+  .bottomnav, .fab { display: none; }
+
+  .wide-only { display: inline-flex; }
+
+  .main {
+    padding: 28px 32px 48px;
+    gap: 20px;
+    max-width: 1280px;
+  }
+
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(224px, 1fr)); gap: 16px; }
+}

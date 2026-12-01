@@ -1,0 +1,177 @@
+/* ===========================================================================
+   Token Bhakta Design System.
+   Disalin apa adanya dari project/tokens/fig-tokens.css dan
+   project/tokens/typography.css milik design system, supaya warna, radius,
+   spasi, dan tangga tipografinya persis sama dengan desain di canvas.
+   =========================================================================== */
+
+:root {
+  --amber-100: rgb(254,243,199);
+  --amber-200: rgb(253,230,138);
+  --amber-500: rgb(245,158,11);
+  --amber-50: rgb(255,251,235);
+  --amber-600: rgb(217,119,6);
+  --amber-700: rgb(180,83,9);
+  --black-1000: rgb(0,0,0);
+  --blue-100: rgb(225,231,249);
+  --blue-200: rgb(195,208,244);
+  --blue-300: rgb(152,174,236);
+  --blue-400: rgb(93,130,233);
+  --blue-500: rgb(57,102,228);
+  --blue-50: rgb(242,245,253);
+  --blue-600: rgb(29,78,216);
+  --blue-700: rgb(24,65,180);
+  --blue-800: rgb(19,52,144);
+  --blue-900: rgb(14,39,108);
+  --border-width-default: 1;
+  --border-width-thick: 2;
+  --color-badge-danger-bg: var(--red-100);
+  --color-badge-danger-text: var(--red-700);
+  --color-badge-info-bg: var(--blue-100);
+  --color-badge-info-text: var(--blue-700);
+  --color-badge-neutral-bg: var(--gray-100);
+  --color-badge-neutral-text: var(--gray-700);
+  --color-badge-success-bg: var(--green-100);
+  --color-badge-success-text: var(--green-700);
+  --color-badge-warning-bg: var(--amber-100);
+  --color-badge-warning-text: var(--amber-700);
+  --color-bg-accent-subtle: var(--purple-50);
+  --color-bg-brand-subtle: var(--blue-50);
+  --color-bg-brand: var(--blue-600);
+  --color-bg-danger-subtle: var(--red-50);
+  --color-bg-default: var(--white-1000);
+  --color-bg-info-subtle: var(--blue-50);
+  --color-bg-muted: var(--gray-100);
+  --color-bg-subtle: var(--gray-50);
+  --color-bg-success-subtle: var(--green-50);
+  --color-bg-warning-subtle: var(--amber-50);
+  --color-border-brand: var(--blue-500);
+  --color-border-danger: var(--red-200);
+  --color-border-default: var(--gray-200);
+  --color-border-subtle: var(--gray-100);
+  --color-border-success: var(--green-200);
+  --color-border-warning: var(--amber-200);
+  --color-button-danger-outline-border: var(--red-300);
+  --color-button-danger-outline-text: var(--red-600);
+  --color-button-outline-border: var(--gray-300);
+  --color-button-outline-text: var(--gray-700);
+  --color-button-primary-bg-hover: var(--blue-700);
+  --color-button-primary-bg: var(--blue-600);
+  --color-button-primary-text: var(--white-1000);
+  --color-button-secondary-bg-hover: var(--gray-800);
+  --color-button-secondary-bg: var(--gray-700);
+  --color-button-secondary-text: var(--white-1000);
+  --color-icon-accent: var(--purple-600);
+  --color-icon-brand: var(--blue-600);
+  --color-icon-danger: var(--red-600);
+  --color-icon-default: var(--gray-500);
+  --color-icon-success: var(--green-600);
+  --color-icon-warning: var(--amber-600);
+  --color-text-accent: var(--purple-700);
+  --color-text-brand: var(--blue-600);
+  --color-text-danger: var(--red-700);
+  --color-text-inverse: var(--white-1000);
+  --color-text-link: var(--blue-600);
+  --color-text-primary: var(--gray-900);
+  --color-text-secondary: var(--gray-500);
+  --color-text-success: var(--green-700);
+  --color-text-tertiary: var(--gray-400);
+  --color-text-warning: var(--amber-700);
+  --font-family-mono: "Roboto Mono";
+  --font-family-sans: "Plus Jakarta Sans";
+  --gray-100: rgb(243,244,246);
+  --gray-200: rgb(229,231,235);
+  --gray-300: rgb(209,213,219);
+  --gray-400: rgb(156,163,175);
+  --gray-500: rgb(107,114,128);
+  --gray-50: rgb(249,250,251);
+  --gray-600: rgb(75,85,99);
+  --gray-700: rgb(55,65,81);
+  --gray-800: rgb(31,41,55);
+  --gray-900: rgb(17,24,39);
+  --green-100: rgb(220,252,231);
+  --green-200: rgb(187,247,208);
+  --green-500: rgb(34,197,94);
+  --green-50: rgb(240,253,244);
+  --green-600: rgb(22,163,74);
+  --green-700: rgb(21,128,61);
+  --purple-100: rgb(243,232,255);
+  --purple-200: rgb(233,213,255);
+  --purple-500: rgb(168,85,247);
+  --purple-50: rgb(250,245,255);
+  --purple-600: rgb(147,51,234);
+  --purple-700: rgb(126,34,206);
+  --radius-full: 9999;
+  --radius-lg: 12;
+  --radius-md: 8;
+  --radius-none: 0;
+  --radius-sm: 6;
+  --radius-xl: 16;
+  --red-100: rgb(254,226,226);
+  --red-200: rgb(254,202,202);
+  --red-300: rgb(252,165,165);
+  --red-500: rgb(239,68,68);
+  --red-50: rgb(254,242,242);
+  --red-600: rgb(220,38,38);
+  --red-700: rgb(185,28,28);
+  --spacing-2xl: 32;
+  --spacing-3xl: 48;
+  --spacing-lg: 16;
+  --spacing-md: 12;
+  --spacing-sm: 8;
+  --spacing-xl: 24;
+  --spacing-xs: 4;
+  --white-1000: rgb(255,255,255);
+}
+
+/* Tangga tipografi dari Foundations ------------------------------------- */
+.type-heading-h1 { font-weight: 700; font-size: 32px; line-height: 120%; }
+.type-heading-h2 { font-weight: 700; font-size: 22px; line-height: 30px; }
+.type-heading-h3 { font-weight: 600; font-size: 18px; line-height: 26px; }
+.type-heading-h4 { font-weight: 600; font-size: 16px; line-height: 24px; }
+.type-stat-large { font-weight: 700; font-size: 32px; line-height: 38px; }
+.type-body-large { font-weight: 400; font-size: 16px; line-height: 24px; }
+.type-body-medium { font-weight: 400; font-size: 14px; line-height: 20px; }
+.type-body-small { font-weight: 400; font-size: 13px; line-height: 18px; }
+.type-label-medium { font-weight: 500; font-size: 13px; line-height: 18px; }
+.type-label-small { font-weight: 500; font-size: 11px; line-height: 14px; }
+.type-caption-regular { font-weight: 400; font-size: 12px; line-height: 16px; }
+
+/* Dasar ------------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, h4, p, figure { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+a { color: var(--color-text-link); text-decoration: none; }
+a:hover { color: var(--blue-800); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.tnum { font-variant-numeric: tabular-nums; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
