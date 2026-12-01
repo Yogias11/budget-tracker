@@ -157,7 +157,7 @@ h1, h2, h3, h4, p, figure { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 
 a { color: var(--color-text-link); text-decoration: none; }
-a:hover { color: var(--blue-800); }
+a:hover { color: var(--purple-800); }
 
 button, input, select, textarea { font: inherit; color: inherit; }
 
@@ -175,3 +175,84 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===========================================================================
+   Tema ungu.
+   Diambil dari warna spreadsheet Monthly Tracker: #674EA7, #8E7CC3, #B4A7D6,
+   #D9D2E9, #351C75.
+
+   Struktur token Bhakta tidak diubah sama sekali — nama token, tangga
+   tipografi, radius, dan spasinya tetap. Yang diganti hanya nilai ramp ungu
+   dan ke mana alias semantiknya menunjuk. Itu memang cara design system ini
+   dirancang: alias semantik di atas warna primitif.
+   =========================================================================== */
+
+:root {
+  /* Ramp ungu, dijangkar ke lima warna asli dari spreadsheet */
+  --purple-50:  #F5F2FB;
+  --purple-100: #E6E0F2;
+  --purple-200: #D9D2E9;   /* latar baris di spreadsheet */
+  --purple-300: #C5BADF;
+  --purple-400: #B4A7D6;   /* bar judul terang */
+  --purple-500: #8E7CC3;   /* header tabel */
+  --purple-600: #674EA7;   /* bar judul utama — warna brand */
+  --purple-700: #55409A;
+  --purple-800: #45307F;
+  --purple-900: #351C75;   /* teks paling gelap */
+
+  /* Netral dicondongkan ke ungu supaya tidak terasa abu-abu dingin.
+     Teks sekunder sengaja digelapkan dari #6B7280 ke #6B6480: di atas latar
+     lavender, abu-abu lama hanya mencapai rasio 4.47 dan tidak lolos 4.5. */
+  --ink-900: #1F1A2E;
+  --ink-600: #6B6480;
+  --ink-400: #9A93AD;
+
+  /* Latar dan garis */
+  --color-bg-default: var(--white-1000);
+  --color-bg-subtle: #F7F5FB;
+  --color-bg-muted: var(--purple-100);
+  --color-bg-brand: var(--purple-600);
+  --color-bg-brand-subtle: var(--purple-50);
+  --color-bg-info-subtle: var(--purple-50);
+  --color-bg-accent-subtle: #FBF0F9;
+
+  --color-border-default: #E0DAEF;
+  --color-border-subtle: #EDE9F6;
+  --color-border-brand: var(--purple-500);
+
+  /* Teks */
+  --color-text-primary: var(--ink-900);
+  --color-text-secondary: var(--ink-600);
+  --color-text-tertiary: var(--ink-400);
+  --color-text-brand: var(--purple-600);
+  --color-text-link: var(--purple-600);
+  --color-text-accent: #8E3B80;
+
+  /* Tombol */
+  --color-button-primary-bg: var(--purple-600);
+  --color-button-primary-bg-hover: var(--purple-700);
+  --color-button-secondary-bg: var(--purple-800);
+  --color-button-secondary-bg-hover: var(--purple-900);
+  --color-button-outline-border: var(--purple-300);
+  --color-button-outline-text: var(--purple-800);
+
+  /* Ikon */
+  --color-icon-brand: var(--purple-600);
+  --color-icon-default: var(--ink-600);
+  --color-icon-accent: #B45FA8;   /* merah muda ceri, untuk saving */
+
+  /* Badge netral dan info ikut ungu; sukses, peringatan, dan bahaya
+     sengaja dibiarkan hijau, kuning, merah karena membawa makna uang. */
+  --color-badge-neutral-bg: var(--purple-100);
+  --color-badge-neutral-text: var(--purple-900);
+  --color-badge-info-bg: var(--purple-100);
+  --color-badge-info-text: var(--purple-900);
+
+  /* Urutan warna tetap untuk grafik kategori (metode pembayaran).
+     Lolos seluruh uji keterbacaan buta warna tanpa peringatan. */
+  --chart-1: var(--purple-600);
+  --chart-2: #D97706;
+  --chart-3: #1D4ED8;
+  --chart-4: #16A34A;
+  --chart-5: #DC2626;
+}

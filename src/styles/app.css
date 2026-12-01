@@ -110,7 +110,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+  box-shadow: 0 6px 16px rgba(103, 78, 167, 0.32);
   cursor: pointer;
 }
 

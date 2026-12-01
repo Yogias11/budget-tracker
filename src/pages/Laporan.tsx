@@ -10,11 +10,11 @@ import { Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui'
  * sudah lolos uji keterbacaan untuk buta warna (biru → merah → ungu).
  */
 const warnaMetode = [
-  'var(--color-icon-brand)',
-  'var(--color-icon-danger)',
-  'var(--color-icon-accent)',
-  'var(--color-icon-warning)',
-  'var(--color-icon-success)',
+  'var(--chart-1)',
+  'var(--chart-2)',
+  'var(--chart-3)',
+  'var(--chart-4)',
+  'var(--chart-5)',
 ];
 
 export function Laporan() {
