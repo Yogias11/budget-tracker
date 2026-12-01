@@ -7,6 +7,7 @@ import {
   usePeriod, useSaldoAkun, useSimpanSaldoAwal, useTambahAkun, useTambahKategori,
 } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
+import { RentangPeriode } from '../components/RentangPeriode';
 import {
   Badge, Button, Card, Field, IconButton, Memuat, PesanGalat, Switch, TextInput,
 } from '../components/ui';
@@ -201,6 +202,9 @@ export function SetUp() {
 
         <Card>
           <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>Saldo awal {formatBulan(bulan)}</h2>
+          <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+            Periode <RentangPeriode />
+          </p>
 
           <form
             style={{ display: 'flex', flexDirection: 'column', gap: 12 }}

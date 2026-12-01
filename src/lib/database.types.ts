@@ -41,6 +41,17 @@ export interface Period {
   closed_at: string | null;
 }
 
+/**
+ * Batas tanggal satu periode gajian, dari view v_period_bounds.
+ * Periode dimulai saat gaji istri dicatat, bukan tanggal 1.
+ */
+export interface PeriodBounds {
+  /** Nama periode. Selalu tanggal 1, format YYYY-MM-DD, sama seperti Period.month */
+  month: string;
+  start_on: string;
+  end_on: string;
+}
+
 export interface Transaction {
   id: string;
   user_id: string;

@@ -3,6 +3,7 @@ import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah } from '../lib/format';
 import { useRekapKategori, useRekapMetode, useRingkasanBulan } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
+import { RentangPeriode } from '../components/RentangPeriode';
 import { Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 /**
@@ -39,7 +40,8 @@ export function Laporan() {
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
             {adaData
               ? `Rekap otomatis dari ${s?.jumlah_transaksi} transaksi.`
-              : 'Belum ada transaksi yang tercatat di bulan ini.'}
+              : 'Belum ada transaksi yang tercatat di periode ini.'}{' '}
+            <RentangPeriode />
           </p>
         </div>
         <PilihBulan />

@@ -66,6 +66,22 @@ export function awalBulan(iso: string): string {
   return iso.slice(0, 7) + '-01';
 }
 
+/** "2026-11-27" -> "2026-11-30" */
+export function akhirBulan(iso: string): string {
+  const [y, m] = iso.split('-').map(Number);
+  const d = new Date(y, m, 0);
+  return `${y}-${String(m).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Rentang satu periode gajian, misalnya "25 Nov 2026 - 24 Des 2026".
+ * Periode yang belum ditutup gaji berikutnya ditandai "sampai sekarang".
+ */
+export function formatRentang(mulai: string, selesai: string): string {
+  if (selesai >= '9999-01-01') return `${formatTanggal(mulai)} - sekarang`;
+  return `${formatTanggal(mulai)} - ${formatTanggal(selesai)}`;
+}
+
 /** Daftar 12 bulan dalam setahun, untuk pemilih bulan. */
 export function bulanDalamTahun(tahun: number): string[] {
   return Array.from({ length: 12 }, (_, i) => `${tahun}-${String(i + 1).padStart(2, '0')}-01`);

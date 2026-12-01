@@ -10,6 +10,7 @@ import {
   useTransactions,
 } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
+import { RentangPeriode } from '../components/RentangPeriode';
 import { BarList, Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 export function Dashboard() {
@@ -36,7 +37,8 @@ export function Dashboard() {
             Halo, {profil.data?.display_name ?? 'Saya'}!
           </h1>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
-            Jangan lupa menabung dan mencatat pengeluaran. {formatBulan(bulan)}.
+            Jangan lupa menabung dan mencatat pengeluaran. {formatBulan(bulan)}.{' '}
+            <RentangPeriode />
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

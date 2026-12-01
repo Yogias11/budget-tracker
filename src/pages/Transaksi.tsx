@@ -4,6 +4,7 @@ import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah, formatSigned, formatTanggalPanjang } from '../lib/format';
 import { useAccounts, useHapusTransaksi, useTransactions } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
+import { RentangPeriode } from '../components/RentangPeriode';
 import {
   Button, Card, IconButton, KeadaanKosong, Memuat, PesanGalat, Select, Tabs, TextInput,
 } from '../components/ui';
@@ -59,7 +60,8 @@ export function Transaksi() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <h1 style={{ fontWeight: 700, fontSize: 26, lineHeight: '34px' }}>Transaksi</h1>
           <p style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
-            {(baris ?? []).length} catatan di {formatBulan(bulan)}
+            {(baris ?? []).length} catatan di {formatBulan(bulan)}.{' '}
+            <RentangPeriode />
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>

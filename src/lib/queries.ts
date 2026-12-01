@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from './supabase';
+import { akhirBulan } from './format';
 import { antre, kirimAntrean } from './outbox';
 import type { NewTransaction } from './outbox';
 import type {
@@ -10,6 +11,7 @@ import type {
   CategorySummary,
   MonthlySummary,
   PaymentMethodSummary,
+  PeriodBounds,
   Profile,
   TransactionRow,
 } from './database.types';
@@ -176,27 +178,55 @@ export function useSimpanSaldoAwal() {
 
 /* ----------------------------------------------------------- transaksi --- */
 
-export function useTransactions(month: string) {
-  const awal = month;
-  const akhir = (() => {
-    const [y, m] = month.split('-').map(Number);
-    const d = new Date(y, m, 0);
-    return `${y}-${String(m).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  })();
-
+/**
+ * Batas tanggal periode. Sebuah periode dimulai saat gaji istri dicatat, bukan
+ * tanggal 1, jadi rentangnya harus ditanyakan ke server.
+ *
+ * Untuk periode yang belum pernah ada catatan gaji istri di dalamnya, server
+ * tidak punya barisnya. Di situ kita jatuh kembali ke bulan kalender, supaya
+ * bulan-bulan lama tetap bisa dibuka.
+ */
+export function useBatasPeriode(month: string) {
   return useQuery({
-    queryKey: ['transactions', month],
+    queryKey: ['batas', month],
+    queryFn: async (): Promise<PeriodBounds> => {
+      const { data, error } = await supabase
+        .from('v_period_bounds')
+        .select('month, start_on, end_on')
+        .eq('month', month)
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      return (data as PeriodBounds | null) ?? {
+        month,
+        start_on: month,
+        end_on: akhirBulan(month),
+      };
+    },
+  });
+}
+
+export function useTransactions(month: string) {
+  const batas = useBatasPeriode(month);
+  const awal = batas.data?.start_on;
+  const akhir = batas.data?.end_on;
+
+  const q = useQuery({
+    queryKey: ['transactions', month, awal, akhir],
+    enabled: !!awal && !!akhir,
     queryFn: async () =>
       lempar<TransactionRow[]>(
         await supabase
           .from('transactions')
           .select('*, categories(name, kind), accounts!transactions_account_id_fkey(name)')
-          .gte('occurred_on', awal)
-          .lte('occurred_on', akhir)
+          .gte('occurred_on', awal!)
+          .lte('occurred_on', akhir!)
           .order('occurred_on', { ascending: false })
           .order('created_at', { ascending: false }),
       ),
   });
+
+  // Selama batas periode masih dijemput, daftarnya memang belum siap.
+  return { ...q, isPending: batas.isPending || q.isPending, error: batas.error ?? q.error };
 }
 
 /**
@@ -217,6 +247,7 @@ export function useCatatTransaksi(userId: string | undefined) {
       qc.invalidateQueries({ queryKey: ['metode'] });
       qc.invalidateQueries({ queryKey: ['saldo'] });
       qc.invalidateQueries({ queryKey: ['outbox'] });
+      qc.invalidateQueries({ queryKey: ['batas'] });
     },
   });
 }
@@ -234,6 +265,7 @@ export function useHapusTransaksi() {
       qc.invalidateQueries({ queryKey: ['rekap'] });
       qc.invalidateQueries({ queryKey: ['metode'] });
       qc.invalidateQueries({ queryKey: ['saldo'] });
+      qc.invalidateQueries({ queryKey: ['batas'] });
     },
   });
 }
