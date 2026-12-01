@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "famyapp",
+  "compatibility_date": "2026-12-01",
+
+  // Tidak ada "main": ini Worker yang hanya menyajikan file statis.
+  // Seluruh isi dist/ diunggah dan disajikan dari jaringan Cloudflare.
+  "assets": {
+    "directory": "./dist/",
+
+    // Mengembalikan index.html dengan status 200 untuk rute yang tidak cocok
+    // dengan file mana pun, supaya membuka /laporan langsung dari URL tetap jalan.
+    // Ini menggantikan fungsi public/_redirects yang dipakai Cloudflare Pages.
+    "not_found_handling": "single-page-application"
+  }
+}
