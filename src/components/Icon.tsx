@@ -7,7 +7,8 @@
 
 export type IconName =
   | 'home' | 'list' | 'chart' | 'settings' | 'plus' | 'left' | 'right'
-  | 'x' | 'search' | 'trash' | 'logout' | 'offline' | 'check' | 'mail';
+  | 'x' | 'search' | 'trash' | 'logout' | 'offline' | 'check' | 'mail'
+  | 'pencil';
 
 const paths: Record<IconName, JSX.Element> = {
   home: <path d="M3 10.5 12 3l9 7.5M5.5 9.5V20h13V9.5" />,
@@ -29,6 +30,7 @@ const paths: Record<IconName, JSX.Element> = {
       <path d="M20 20l-3.5-3.5" />
     </>
   ),
+  pencil: <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM14 6l4 4" />,
   trash: <path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />,
   logout: <path d="M15 5h4v14h-4M11 16l4-4-4-4M15 12H3" />,
   offline: <path d="M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 4-2.4M19 13a10 10 0 0 0-7.6-2.9M12 20h.01" />,

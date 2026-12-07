@@ -6,6 +6,7 @@ import type { NewTransaction } from './outbox';
 import type {
   Account,
   AccountBalance,
+  BudgetEfektif,
   Category,
   CategoryKind,
   CategorySummary,
@@ -13,6 +14,7 @@ import type {
   PaymentMethodSummary,
   PeriodBounds,
   Profile,
+  Transaction,
   TransactionRow,
 } from './database.types';
 
@@ -138,6 +140,62 @@ export function useArsipkanAkun() {
   });
 }
 
+/* -------------------------------------------------------------- budget --- */
+
+/**
+ * Budget yang berlaku pada satu periode.
+ *
+ * Angka disimpan per periode, tapi yang sudah diisi berlaku terus untuk periode
+ * berikutnya sampai diubah — itu dikerjakan budget_efektif() di database, bukan
+ * di sini. Kategori yang tidak pernah dianggarkan tidak muncul sama sekali.
+ */
+export function useBudget(month: string) {
+  return useQuery({
+    queryKey: ['budget', month],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('budget_efektif', { p_month: month });
+      if (error) throw new Error(error.message);
+      return (data ?? []) as BudgetEfektif[];
+    },
+  });
+}
+
+/**
+ * Menyimpan budget satu kategori untuk satu periode.
+ *
+ * amount null berarti "mulai periode ini kategori tersebut tidak dianggarkan".
+ * Itu perlu disimpan sebagai baris tersendiri, bukan dihapus: menghapus barisnya
+ * justru membuat angka periode sebelumnya terwarisi kembali.
+ */
+export function useSimpanBudget() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: {
+      userId: string;
+      categoryId: string;
+      month: string;
+      amount: number | null;
+    }) =>
+      lempar(
+        await supabase
+          .from('budgets')
+          .upsert(
+            {
+              user_id: v.userId,
+              category_id: v.categoryId,
+              month: v.month,
+              amount: v.amount,
+            },
+            { onConflict: 'user_id,category_id,month' },
+          )
+          .select()
+          .single(),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['budget'] }),
+  });
+}
+
 /* ------------------------------------------------------------- periode --- */
 
 export function usePeriod(month: string) {
@@ -251,6 +309,44 @@ export function useCatatTransaksi(userId: string | undefined) {
       qc.invalidateQueries({ queryKey: ['metode'] });
       qc.invalidateQueries({ queryKey: ['saldo'] });
       qc.invalidateQueries({ queryKey: ['outbox'] });
+      qc.invalidateQueries({ queryKey: ['batas'] });
+    },
+  });
+}
+
+/** Satu transaksi, untuk diisikan ke formulir saat diubah. */
+export function useTransaksi(id: string | undefined) {
+  return useQuery({
+    queryKey: ['transaksi', id],
+    enabled: !!id,
+    queryFn: async () =>
+      lempar<Transaction>(
+        await supabase.from('transactions').select('*').eq('id', id!).single(),
+      ),
+  });
+}
+
+/**
+ * Mengubah transaksi yang sudah ada.
+ *
+ * Tidak lewat antrean offline seperti pencatatan baru: barisnya sudah ada di
+ * server, dan antrean itu hanya tahu cara menambah, bukan memperbarui. Jadi
+ * mengubah transaksi butuh koneksi, dan formulirnya mengatakan itu.
+ */
+export function useUbahTransaksi() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...isi }: { id: string } & NewTransaction) =>
+      lempar(
+        await supabase.from('transactions').update(isi).eq('id', id).select().single(),
+      ),
+    onSuccess: (_d, v) => {
+      qc.invalidateQueries({ queryKey: ['transaksi', v.id] });
+      qc.invalidateQueries({ queryKey: ['transactions'] });
+      qc.invalidateQueries({ queryKey: ['ringkasan'] });
+      qc.invalidateQueries({ queryKey: ['rekap'] });
+      qc.invalidateQueries({ queryKey: ['metode'] });
+      qc.invalidateQueries({ queryKey: ['saldo'] });
       qc.invalidateQueries({ queryKey: ['batas'] });
     },
   });

@@ -8,6 +8,7 @@ import {
 } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
 import { RentangPeriode } from '../components/RentangPeriode';
+import { AturBudget } from '../components/AturBudget';
 import {
   Badge, Button, Card, Field, IconButton, Memuat, PesanGalat, Switch, TextInput,
 } from '../components/ui';
@@ -260,6 +261,18 @@ export function SetUp() {
           </div>
         </Card>
       </div>
+
+      <Card>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+          <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+            <span aria-hidden="true">🎯</span> Budget {formatBulan(bulan)}
+          </h2>
+          <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+            Opsional — isi hanya yang perlu dibatasi
+          </span>
+        </div>
+        <AturBudget bulan={bulan} />
+      </Card>
 
       <Card style={{ background: 'var(--color-bg-brand-subtle)', boxShadow: 'none' }}>
         <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>

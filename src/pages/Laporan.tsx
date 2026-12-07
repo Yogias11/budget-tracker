@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah } from '../lib/format';
 import {
-  useBatasPeriode, useRekapKategori, useRekapMetode, useRingkasanBulan, useTransactions,
+  useBatasPeriode, useBudget, useCategories, useRekapKategori, useRekapMetode,
+  useRingkasanBulan, useTransactions,
 } from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
 import { RentangPeriode } from '../components/RentangPeriode';
 import { RekapMingguan } from '../components/RekapMingguan';
+import { DaftarBudget, gabungBudget } from '../components/DaftarBudget';
 import { Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 /**
@@ -28,12 +30,16 @@ export function Laporan() {
   const metode = useRekapMetode(bulan);
   const batas = useBatasPeriode(bulan);
   const transaksi = useTransactions(bulan);
+  const budget = useBudget(bulan);
+  const kategori = useCategories();
 
   const s = ringkasan.data;
   const masuk = (rekap.data ?? []).filter((r) => r.kind === 'pemasukan');
   const keluar = (rekap.data ?? []).filter((r) => r.kind === 'pengeluaran');
   const saving = (rekap.data ?? []).filter((r) => r.kind === 'saving');
   const adaData = (s?.jumlah_transaksi ?? 0) > 0;
+  const barisBudget = gabungBudget(budget.data ?? [], rekap.data ?? []);
+  const namaKategori = new Map((kategori.data ?? []).map((c) => [c.id, c.name]));
 
   return (
     <>
@@ -100,6 +106,20 @@ export function Laporan() {
               </div>
             )}
           </Card>
+
+          {barisBudget.length ? (
+            <Card>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+                <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+                  <span aria-hidden="true">🎯</span> Sisa budget
+                </h2>
+                <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+                  {barisBudget.length} kategori dianggarkan
+                </span>
+              </div>
+              <DaftarBudget baris={barisBudget} namaKategori={namaKategori} />
+            </Card>
+          ) : null}
 
           <div className="split">
             <Card>

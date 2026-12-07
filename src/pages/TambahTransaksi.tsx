@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { formatAngka, hariIni, parseAngka } from '../lib/format';
-import { useAccounts, useCatatTransaksi, useCategories } from '../lib/queries';
+import {
+  useAccounts, useCatatTransaksi, useCategories, useTransaksi, useUbahTransaksi,
+} from '../lib/queries';
 import { useOnline } from '../lib/useOnline';
 import { Icon } from '../components/Icon';
-import { Button, Card, Field, PesanGalat, Select, TextInput } from '../components/ui';
+import { Button, Card, Field, Memuat, PesanGalat, Select, TextInput } from '../components/ui';
 import type { TransactionKind } from '../lib/database.types';
 
 const jenisPilihan: { value: TransactionKind; label: string }[] = [
@@ -15,13 +17,28 @@ const jenisPilihan: { value: TransactionKind; label: string }[] = [
   { value: 'transfer', label: 'Transfer' },
 ];
 
+/**
+ * Satu formulir untuk dua pekerjaan: mencatat transaksi baru, dan mengubah yang
+ * sudah ada. Dibedakan oleh ada tidaknya :id di alamat.
+ *
+ * Keduanya tidak disimpan dengan cara yang sama. Catatan baru masuk antrean
+ * offline lebih dulu, karena sering dibuat sambil berdiri di warung. Perubahan
+ * langsung ke server, karena antrean itu hanya tahu cara menambah baris, bukan
+ * memperbarui — jadi mengubah transaksi memang butuh koneksi.
+ */
 export function TambahTransaksi() {
   const navigate = useNavigate();
+  const { id } = useParams();
   const { user } = useAuth();
   const online = useOnline();
   const { data: kategori } = useCategories();
   const { data: akun } = useAccounts();
   const catat = useCatatTransaksi(user?.id);
+  const ubah = useUbahTransaksi();
+  const asal = useTransaksi(id);
+
+  const mengubah = !!id;
+  const sibuk = mengubah ? ubah.isPending : catat.isPending;
 
   const [jenis, setJenis] = useState<TransactionKind>('pengeluaran');
   const [nominal, setNominal] = useState('');
@@ -32,6 +49,20 @@ export function TambahTransaksi() {
   const [keAkun, setKeAkun] = useState('');
   const [catatan, setCatatan] = useState('');
   const [galat, setGalat] = useState<string | null>(null);
+
+  // Mengisi formulir sekali, begitu transaksi yang mau diubah selesai dijemput.
+  useEffect(() => {
+    const t = asal.data;
+    if (!t) return;
+    setJenis(t.kind);
+    setNominal(formatAngka(t.amount));
+    setTanggal(t.occurred_on);
+    setKategoriId(t.category_id ?? '');
+    setAkunId(t.account_id ?? '');
+    setDariAkun(t.from_account_id ?? '');
+    setKeAkun(t.to_account_id ?? '');
+    setCatatan(t.note ?? '');
+  }, [asal.data]);
 
   const pilihanKategori = useMemo(
     () => (kategori ?? []).filter((c) => c.kind === jenis),
@@ -54,17 +85,20 @@ export function TambahTransaksi() {
       if (!akunId) return setGalat('Pilih metode pembayarannya dulu.');
     }
 
+    const isi = {
+      occurred_on: tanggal,
+      kind: jenis,
+      amount: jumlah,
+      category_id: transfer ? null : kategoriId,
+      account_id: transfer ? null : akunId,
+      from_account_id: transfer ? dariAkun : null,
+      to_account_id: transfer ? keAkun : null,
+      note: catatan.trim() || null,
+    };
+
     try {
-      await catat.mutateAsync({
-        occurred_on: tanggal,
-        kind: jenis,
-        amount: jumlah,
-        category_id: transfer ? null : kategoriId,
-        account_id: transfer ? null : akunId,
-        from_account_id: transfer ? dariAkun : null,
-        to_account_id: transfer ? keAkun : null,
-        note: catatan.trim() || null,
-      });
+      if (mengubah) await ubah.mutateAsync({ id: id!, ...isi });
+      else await catat.mutateAsync(isi);
       navigate('/transaksi', { replace: true });
     } catch (err) {
       setGalat(err instanceof Error ? err.message : String(err));
@@ -86,8 +120,13 @@ export function TambahTransaksi() {
         >
           <Icon name="left" />
         </button>
-        <h1 style={{ fontWeight: 700, fontSize: 22, lineHeight: '30px' }}>Tambah transaksi</h1>
+        <h1 style={{ fontWeight: 700, fontSize: 22, lineHeight: '30px' }}>
+          {mengubah ? 'Ubah transaksi' : 'Tambah transaksi'}
+        </h1>
       </div>
+
+      {mengubah && asal.isPending ? <Memuat teks="Membuka transaksi..." /> : null}
+      {mengubah && asal.error ? <PesanGalat error={asal.error} /> : null}
 
       <form onSubmit={simpan} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 520 }}>
         <div
@@ -126,7 +165,7 @@ export function TambahTransaksi() {
             <input
               id="nominal"
               inputMode="numeric"
-              autoFocus
+              autoFocus={!mengubah}
               placeholder="0"
               value={nominal}
               onChange={(e) => setNominal(e.target.value ? formatAngka(parseAngka(e.target.value)) : '')}
@@ -208,17 +247,26 @@ export function TambahTransaksi() {
         </Field>
 
         {galat ? <PesanGalat error={galat} /> : null}
+        {ubah.error ? <PesanGalat error={ubah.error} /> : null}
 
         {!online ? (
           <p style={{ fontSize: 12, color: 'var(--color-text-warning)' }}>
-            Sedang offline. Transaksi disimpan di perangkat dan dikirim otomatis saat koneksi kembali.
+            {mengubah
+              ? 'Sedang offline. Perubahan transaksi hanya bisa disimpan saat ada koneksi.'
+              : 'Sedang offline. Transaksi disimpan di perangkat dan dikirim otomatis saat koneksi kembali.'}
           </p>
         ) : null}
 
         <div style={{ display: 'flex', gap: 10 }}>
           <Button variant="ghost" onClick={() => navigate(-1)}>Batal</Button>
-          <Button type="submit" block loading={catat.isPending} icon="check">
-            Simpan transaksi
+          <Button
+            type="submit"
+            block
+            loading={sibuk}
+            disabled={mengubah && (!online || asal.isPending)}
+            icon="check"
+          >
+            {mengubah ? 'Simpan perubahan' : 'Simpan transaksi'}
           </Button>
         </div>
       </form>

@@ -4,6 +4,8 @@ import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah, formatSigned, formatTanggal } from '../lib/format';
 import {
   useBatasPeriode,
+  useBudget,
+  useCategories,
   useProfile,
   useRekapKategori,
   useRingkasanBulan,
@@ -14,6 +16,7 @@ import { PilihBulan } from '../components/PilihBulan';
 import { RentangPeriode } from '../components/RentangPeriode';
 import { GrafikSaldo } from '../components/GrafikSaldo';
 import { emojiKategori } from '../lib/emoji';
+import { DaftarBudget, gabungBudget } from '../components/DaftarBudget';
 import { BarList, Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 export function Dashboard() {
@@ -25,6 +28,8 @@ export function Dashboard() {
   const transaksi = useTransactions(bulan);
   const saldo = useSaldoAkun();
   const batas = useBatasPeriode(bulan);
+  const budget = useBudget(bulan);
+  const kategori = useCategories();
 
   const s = ringkasan.data;
   const keluar = (rekap.data ?? []).filter((r) => r.kind === 'pengeluaran');
@@ -32,6 +37,8 @@ export function Dashboard() {
   const maksKeluar = keluar[0]?.total ?? 0;
   const maksMasuk = masuk[0]?.total ?? 0;
   const terakhir = (transaksi.data ?? []).slice(0, 5);
+  const barisBudget = gabungBudget(budget.data ?? [], rekap.data ?? []);
+  const namaKategori = new Map((kategori.data ?? []).map((c) => [c.id, c.name]));
 
   return (
     <>
@@ -118,6 +125,24 @@ export function Dashboard() {
           </div>
         )}
       </Card>
+
+      {barisBudget.length ? (
+        <Card>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+            <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+              <span aria-hidden="true">🎯</span> Sisa budget
+            </h2>
+            {barisBudget.length > 4 ? (
+              <Link to="/laporan" style={{ fontSize: 13, fontWeight: 500 }}>
+                Lihat {barisBudget.length} kategori →
+              </Link>
+            ) : null}
+          </div>
+          {/* Yang paling mepet sudah di urutan atas, jadi empat teratas yang
+              paling perlu dilihat sehari-hari. Selengkapnya ada di Laporan. */}
+          <DaftarBudget baris={barisBudget.slice(0, 4)} namaKategori={namaKategori} />
+        </Card>
+      ) : null}
 
       <div className="split">
         <Card style={{ flexGrow: 2 }}>

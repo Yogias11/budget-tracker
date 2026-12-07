@@ -32,6 +32,7 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/transaksi" element={<Transaksi />} />
           <Route path="/transaksi/baru" element={<TambahTransaksi />} />
+          <Route path="/transaksi/:id/ubah" element={<TambahTransaksi />} />
           <Route path="/laporan" element={<Laporan />} />
           <Route path="/setup" element={<SetUp />} />
         </Route>

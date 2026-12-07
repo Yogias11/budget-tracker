@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah, formatSigned, formatTanggalPanjang } from '../lib/format';
 import { useAccounts, useHapusTransaksi, useTransactions } from '../lib/queries';
@@ -14,6 +14,7 @@ import type { TransactionKind } from '../lib/database.types';
 type Saring = 'semua' | TransactionKind;
 
 export function Transaksi() {
+  const navigate = useNavigate();
   const bulan = useBulan();
   const { data: baris, isPending, error } = useTransactions(bulan);
   const { data: akun } = useAccounts();
@@ -193,7 +194,12 @@ export function Transaksi() {
                         {transfer ? formatRupiah(t.amount) : formatSigned(t.amount, masuk)}
                       </span>
                       <IconButton
-                        label="Hapus transaksi"
+                        label={`Ubah transaksi ${t.categories?.name ?? 'transfer'} ${formatRupiah(t.amount)}`}
+                        name="pencil"
+                        onClick={() => navigate(`/transaksi/${t.id}/ubah`)}
+                      />
+                      <IconButton
+                        label={`Hapus transaksi ${t.categories?.name ?? 'transfer'} ${formatRupiah(t.amount)}`}
                         name="trash"
                         onClick={() => {
                           if (confirm('Hapus transaksi ini?')) hapus.mutate(t.id);

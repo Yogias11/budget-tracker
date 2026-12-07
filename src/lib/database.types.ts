@@ -52,6 +52,17 @@ export interface PeriodBounds {
   end_on: string;
 }
 
+/**
+ * Budget satu kategori pada satu periode, hasil budget_efektif().
+ * Hanya kategori yang pernah dianggarkan yang muncul.
+ */
+export interface BudgetEfektif {
+  category_id: string;
+  amount: number;
+  /** Periode saat angka ini terakhir diisi; ia berlaku terus sampai diubah. */
+  berlaku_sejak: string;
+}
+
 export interface Transaction {
   id: string;
   user_id: string;
