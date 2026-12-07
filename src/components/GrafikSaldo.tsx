@@ -79,8 +79,11 @@ export function GrafikSaldo({
   const [sorot, setSorot] = useState<number | null>(null);
 
   const titik = useMemo(() => {
-    const ini = hariIni();
     // Periode berjalan belum punya penutup, jadi garisnya berhenti hari ini.
+    // Transaksi bertanggal maju tetap ditarik masuk, supaya titik terakhir
+    // garis ini benar-benar sama dengan kartu Total Aset.
+    const terakhirTx = transaksi.reduce((a, t) => (t.occurred_on > a ? t.occurred_on : a), '');
+    const ini = terakhirTx > hariIni() ? terakhirTx : hariIni();
     const sampai = selesai > ini ? (ini > mulai ? ini : mulai) : selesai;
 
     const perHari = new Map<string, number>();

@@ -1,9 +1,12 @@
 import { Link } from 'react-router-dom';
 import { useBulan } from '../lib/bulan';
 import { formatBulan, formatRupiah } from '../lib/format';
-import { useRekapKategori, useRekapMetode, useRingkasanBulan } from '../lib/queries';
+import {
+  useBatasPeriode, useRekapKategori, useRekapMetode, useRingkasanBulan, useTransactions,
+} from '../lib/queries';
 import { PilihBulan } from '../components/PilihBulan';
 import { RentangPeriode } from '../components/RentangPeriode';
+import { RekapMingguan } from '../components/RekapMingguan';
 import { Button, Card, KeadaanKosong, Memuat, StatTile } from '../components/ui';
 
 /**
@@ -23,6 +26,8 @@ export function Laporan() {
   const ringkasan = useRingkasanBulan(bulan);
   const rekap = useRekapKategori(bulan);
   const metode = useRekapMetode(bulan);
+  const batas = useBatasPeriode(bulan);
+  const transaksi = useTransactions(bulan);
 
   const s = ringkasan.data;
   const masuk = (rekap.data ?? []).filter((r) => r.kind === 'pemasukan');
@@ -74,6 +79,28 @@ export function Laporan() {
 
       {adaData ? (
         <>
+          <Card>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+              <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
+                <span aria-hidden="true">📅</span> Rekap per minggu
+              </h2>
+              <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
+                Minggu 1 dimulai pada tanggal gajian, bukan Senin
+              </span>
+            </div>
+            {transaksi.isPending || !batas.data ? (
+              <Memuat />
+            ) : (
+              <div style={{ opacity: transaksi.isFetching ? 0.6 : 1, transition: 'opacity 120ms' }}>
+                <RekapMingguan
+                  mulai={batas.data.start_on}
+                  selesai={batas.data.end_on}
+                  transaksi={transaksi.data ?? []}
+                />
+              </div>
+            )}
+          </Card>
+
           <div className="split">
             <Card>
               <h2 style={{ fontWeight: 600, fontSize: 17, lineHeight: '24px' }}>
