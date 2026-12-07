@@ -10,22 +10,32 @@ import { emojiKategori } from '../lib/emoji';
 import type { TransactionRow } from '../lib/database.types';
 
 /**
- * Pemasukan dan pengeluaran dipecah per minggu kalender, Senin sampai Minggu.
+ * Pemasukan dan pengeluaran per minggu kalender, Senin sampai Minggu, sebagai
+ * satu grafik batang berpasangan.
  *
  * Minggu pertama dan terakhir biasanya terpotong, karena periode gajian jarang
  * mulai tepat hari Senin. Minggu 1 berjalan dari tanggal gajian sampai Minggu
  * terdekat; minggu terakhir berhenti di penutup periode.
  *
- * Dua grafik terpisah, bukan satu grafik berisi dua batang berdampingan.
- * Alasannya bukan selera: hijau dan merah di token aplikasi ini hanya terpaut
- * jarak warna 5.0 pada penglihatan deutan, jauh di bawah ambang 8, jadi dua
- * batang bersebelahan tidak bisa dibedakan sebagian pembaca. Dipisah begini
- * tiap grafik hanya punya satu warna, dan skalanya disamakan supaya tinggi
- * batang di kiri dan kanan tetap bisa dibandingkan langsung.
+ * Soal warna. Pasangan hijau-merah yang dipakai di tempat lain di aplikasi ini
+ * (#16A34A dan #DC2626) hanya terpaut jarak warna 5.0 pada penglihatan deutan,
+ * di bawah ambang 8 — dua batang bersebelahan jadi tidak terbedakan. Hijaunya
+ * dinaikkan satu langkah ke --green-500 (#22C55E), dan jaraknya naik ke 13.3.
+ * Merahnya tetap sama dengan seluruh aplikasi.
+ *
+ * Hijau yang lebih terang itu sendiri turun di bawah rasio kontras 3:1 terhadap
+ * latar putih. Itu boleh asal nilainya tetap terbaca tanpa mengandalkan warna,
+ * dan di sini ada tiga jalan: legenda bertanda, pembacaan angka di atas grafik,
+ * dan tabel lengkap di bawahnya.
  */
 
-const TINGGI_TRACK = 120;
-const LEBAR_BATANG = 24;
+const HIJAU = 'var(--green-500)';
+const MERAH = 'var(--red-600)';
+
+const TINGGI_TRACK = 132;
+const LEBAR_BATANG = 22;
+/** Padding atas tiap tombol grup; sumbu dan garis bantu ikut digeser sejauh ini. */
+const PAD_ATAS = 4;
 
 function tambahHari(iso: string, n: number): string {
   const [y, m, d] = iso.split('-').map(Number);
@@ -39,6 +49,14 @@ function hariMinggu(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
   const hari = new Date(y, m - 1, d).getDay(); // 0 = Minggu, 1 = Senin ... 6 = Sabtu
   return tambahHari(iso, hari === 0 ? 0 : 7 - hari);
+}
+
+/** Langkah sumbu yang bulat: 1, 2, atau 5 kali pangkat sepuluh. */
+function langkahBulat(kasar: number): number {
+  if (kasar <= 0) return 1;
+  const pangkat = Math.pow(10, Math.floor(Math.log10(kasar)));
+  const sisa = kasar / pangkat;
+  return (sisa > 5 ? 10 : sisa > 2 ? 5 : sisa > 1 ? 2 : 1) * pangkat;
 }
 
 export interface Minggu {
@@ -108,35 +126,52 @@ function rentang(mulai: string, selesai: string): string {
   return bulanSama ? `${a.split(' ')[0]} – ${b}` : `${a} – ${b}`;
 }
 
-function Kolom({
+/* ------------------------------------------------------------- grafik -- */
+
+function Kunci({ warna, teks }: { warna: string; teks: string }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+      <span
+        aria-hidden="true"
+        style={{ width: 10, height: 10, borderRadius: 3, background: warna, flexShrink: 0 }}
+      />
+      <span style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>{teks}</span>
+    </span>
+  );
+}
+
+function Grup({
   minggu,
-  nilai,
-  maks,
-  warna,
-  labelTetap,
+  yMaks,
   terpilih,
+  disorot,
   onPilih,
+  onSorot,
 }: {
   minggu: Minggu;
-  nilai: number;
-  maks: number;
-  warna: string;
-  labelTetap: boolean;
+  yMaks: number;
   terpilih: boolean;
+  disorot: boolean;
   onPilih: () => void;
+  onSorot: (v: boolean) => void;
 }) {
-  const [sorot, setSorot] = useState(false);
-  const tinggi = maks > 0 && nilai > 0 ? Math.max(3, (nilai / maks) * TINGGI_TRACK) : 0;
-  const tampilkanNilai = labelTetap || sorot || terpilih;
+  const tinggi = (v: number) => (v > 0 ? Math.max(3, (v / yMaks) * TINGGI_TRACK) : 0);
+  const aktif = terpilih || disorot;
 
   return (
     <button
       type="button"
       onClick={onPilih}
-      onPointerEnter={() => setSorot(true)}
-      onPointerLeave={() => setSorot(false)}
+      onPointerEnter={() => onSorot(true)}
+      onPointerLeave={() => onSorot(false)}
+      onFocus={() => onSorot(true)}
+      onBlur={() => onSorot(false)}
       aria-pressed={terpilih}
-      aria-label={`Minggu ${minggu.ke}, ${rentang(minggu.mulai, minggu.selesai)}, ${formatRupiah(nilai)}. Klik untuk melihat rinciannya.`}
+      aria-label={
+        `Minggu ${minggu.ke}, ${rentang(minggu.mulai, minggu.selesai)}. ` +
+        `Pemasukan ${formatRupiah(minggu.pemasukan)}, pengeluaran ${formatRupiah(minggu.pengeluaran)}. ` +
+        `Klik untuk melihat transaksinya.`
+      }
       style={{
         flex: 1,
         minWidth: 0,
@@ -144,48 +179,42 @@ function Kolom({
         flexDirection: 'column',
         alignItems: 'center',
         gap: 6,
-        padding: '4px 2px',
+        padding: `${PAD_ATAS}px 2px 2px`,
         border: 0,
         borderRadius: 8,
         background: terpilih ? 'var(--color-bg-brand-subtle)' : 'transparent',
         cursor: 'pointer',
       }}
     >
-      <span
-        className="tnum"
-        style={{
-          fontSize: 11,
-          lineHeight: '15px',
-          fontWeight: 600,
-          whiteSpace: 'nowrap',
-          color: 'var(--color-text-primary)',
-          visibility: tampilkanNilai ? 'visible' : 'hidden',
-        }}
-      >
-        {formatRupiahRingkas(nilai)}
-      </span>
-
+      {/* Dua batang bersebelahan, dipisah 2px warna latar. */}
       <span
         style={{
           height: TINGGI_TRACK,
           width: '100%',
-          maxWidth: LEBAR_BATANG,
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'center',
+          gap: 2,
         }}
       >
-        <span
-          style={{
-            display: 'block',
-            width: '100%',
-            height: tinggi,
-            borderRadius: '4px 4px 0 0',
-            background: warna,
-            opacity: sorot && !terpilih ? 0.82 : 1,
-            transition: 'opacity 120ms',
-          }}
-        />
+        {([
+          [minggu.pemasukan, HIJAU],
+          [minggu.pengeluaran, MERAH],
+        ] as const).map(([nilai, warna], i) => (
+          <span
+            key={i}
+            style={{
+              display: 'block',
+              flex: 1,
+              maxWidth: LEBAR_BATANG,
+              height: tinggi(nilai),
+              borderRadius: '4px 4px 0 0',
+              background: warna,
+              opacity: disorot && !terpilih ? 0.82 : 1,
+              transition: 'opacity 120ms',
+            }}
+          />
+        ))}
       </span>
 
       <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
@@ -193,8 +222,8 @@ function Kolom({
           style={{
             fontSize: 11,
             lineHeight: '14px',
-            fontWeight: terpilih ? 600 : 500,
-            color: terpilih ? 'var(--color-text-brand)' : 'var(--color-text-secondary)',
+            fontWeight: aktif ? 600 : 500,
+            color: aktif ? 'var(--color-text-brand)' : 'var(--color-text-secondary)',
           }}
         >
           M{minggu.ke}
@@ -207,114 +236,7 @@ function Kolom({
   );
 }
 
-function Grafik({
-  judul,
-  emoji,
-  minggu,
-  ambil,
-  maks,
-  warna,
-  terpilih,
-  onPilih,
-}: {
-  judul: string;
-  emoji: string;
-  minggu: Minggu[];
-  ambil: (m: Minggu) => number;
-  maks: number;
-  warna: string;
-  terpilih: number | null;
-  onPilih: (ke: number) => void;
-}) {
-  const tertinggi = minggu.reduce((a, m) => (ambil(m) > ambil(a) ? m : a), minggu[0]);
-
-  return (
-    <div style={{ flex: '1 1 260px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <span style={{ fontWeight: 600, fontSize: 13 }}>
-        <span aria-hidden="true">{emoji}</span> {judul}
-      </span>
-      <div style={{ display: 'flex', alignItems: 'flex-end', gap: 6 }}>
-        {minggu.map((m) => (
-          <Kolom
-            key={m.ke}
-            minggu={m}
-            nilai={ambil(m)}
-            maks={maks}
-            warna={warna}
-            labelTetap={m.ke === tertinggi.ke && ambil(m) > 0}
-            terpilih={terpilih === m.ke}
-            onPilih={() => onPilih(m.ke)}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/**
- * Catatan transaksi bisa panjang, dan tabel ini lebarnya mengikuti isi.
- * Tanpa pembatas, satu catatan panjang melebarkan seluruh tabel.
- */
-const potong: React.CSSProperties = {
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-};
-
-/** Daftar transaksi satu minggu, muncul saat minggunya diklik. */
-function Rincian({ minggu }: { minggu: Minggu }) {
-  if (minggu.isi.length === 0) {
-    return (
-      <p style={{ padding: '12px 0', fontSize: 13, color: 'var(--color-text-secondary)' }}>
-        Tidak ada transaksi pada {rentang(minggu.mulai, minggu.selesai)}.
-      </p>
-    );
-  }
-
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 0 4px' }}>
-      <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--color-text-secondary)' }}>
-        {minggu.isi.length} transaksi pada {rentang(minggu.mulai, minggu.selesai)}
-      </span>
-
-      {minggu.isi.map((t) => {
-        const masuk = t.kind === 'pemasukan';
-        const transfer = t.kind === 'transfer';
-        return (
-          <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span
-              aria-hidden="true"
-              style={{ fontSize: 16, lineHeight: '20px', flexShrink: 0, width: 20, textAlign: 'center' }}
-            >
-              {emojiKategori(t.categories?.name, t.kind)}
-            </span>
-            <span style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <span style={{ fontSize: 13, fontWeight: 500, ...potong }}>
-                {transfer ? 'Transfer antar akun' : (t.categories?.name ?? '—')}
-              </span>
-              <span style={{ fontSize: 11, color: 'var(--color-text-secondary)', ...potong }}>
-                {formatTanggalPendek(t.occurred_on)}
-                {t.accounts?.name ? ` · ${t.accounts.name}` : ''}
-                {t.note ? ` · ${t.note}` : ''}
-              </span>
-            </span>
-            <span
-              className="tnum"
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                whiteSpace: 'nowrap',
-                color: masuk ? 'var(--color-text-success)' : undefined,
-              }}
-            >
-              {transfer ? formatRupiah(t.amount) : formatSigned(t.amount, masuk)}
-            </span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+/* -------------------------------------------------------------- utama -- */
 
 export function RekapMingguan({
   mulai,
@@ -326,6 +248,7 @@ export function RekapMingguan({
   transaksi: TransactionRow[];
 }) {
   const [terpilih, setTerpilih] = useState<number | null>(null);
+  const [sorot, setSorot] = useState<number | null>(null);
 
   const minggu = useMemo(
     () => hitungMinggu(mulai, selesai, transaksi),
@@ -334,25 +257,119 @@ export function RekapMingguan({
 
   if (minggu.length === 0) return null;
 
-  // Satu skala untuk kedua grafik, supaya tinggi batangnya bisa dibandingkan.
-  const maks = Math.max(0, ...minggu.map((m) => Math.max(m.pemasukan, m.pengeluaran)));
+  const puncak = Math.max(0, ...minggu.map((m) => Math.max(m.pemasukan, m.pengeluaran)));
+  const langkah = langkahBulat(puncak / 3);
+  const yMaks = Math.max(langkah, Math.ceil(puncak / langkah) * langkah);
+  const tanda: number[] = [];
+  for (let v = 0; v <= yMaks + langkah / 2; v += langkah) tanda.push(v);
 
   const sel = (m: Minggu) => m.pemasukan - m.pengeluaran - m.saving;
   const adaSaving = minggu.some((m) => m.saving > 0);
   const jumlahKolom = adaSaving ? 5 : 4;
   const pilih = (ke: number) => setTerpilih((s) => (s === ke ? null : ke));
 
+  // Satu baris pembacaan angka untuk seluruh grafik. Lebih aman daripada label
+  // di atas tiap batang, yang pada lebar 22px pasti terpotong atau bertabrakan.
+  const dibaca = minggu.find((m) => m.ke === (sorot ?? terpilih));
+  const totalMasuk = minggu.reduce((a, m) => a + m.pemasukan, 0);
+  const totalKeluar = minggu.reduce((a, m) => a + m.pengeluaran, 0);
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24 }}>
-        <Grafik
-          judul="Pemasukan" emoji="💰" minggu={minggu} ambil={(m) => m.pemasukan}
-          maks={maks} warna="var(--color-icon-success)" terpilih={terpilih} onPilih={pilih}
-        />
-        <Grafik
-          judul="Pengeluaran" emoji="🧾" minggu={minggu} ambil={(m) => m.pengeluaran}
-          maks={maks} warna="var(--color-icon-danger)" terpilih={terpilih} onPilih={pilih}
-        />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+        <span style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          <Kunci warna={HIJAU} teks="Pemasukan" />
+          <Kunci warna={MERAH} teks="Pengeluaran" />
+        </span>
+
+        <span role="status" style={{ fontSize: 12, color: 'var(--color-text-secondary)' }}>
+          {dibaca ? (
+            <>
+              <strong style={{ color: 'var(--color-text-primary)' }}>Minggu {dibaca.ke}</strong>
+              {' · '}
+              {rentang(dibaca.mulai, dibaca.selesai)}
+              {' · masuk '}
+              <span className="tnum" style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                {formatRupiah(dibaca.pemasukan)}
+              </span>
+              {' · keluar '}
+              <span className="tnum" style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                {formatRupiah(dibaca.pengeluaran)}
+              </span>
+            </>
+          ) : (
+            <>
+              Seluruh periode · masuk{' '}
+              <span className="tnum" style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                {formatRupiah(totalMasuk)}
+              </span>
+              {' · keluar '}
+              <span className="tnum" style={{ fontWeight: 600, color: 'var(--color-text-primary)' }}>
+                {formatRupiah(totalKeluar)}
+              </span>
+            </>
+          )}
+        </span>
+      </div>
+
+      <div style={{ display: 'flex', gap: 10 }}>
+        {/* Sumbu nilai. marginTop menyamakan titik nolnya dengan area batang,
+            yang tergeser oleh padding atas tombol tiap grup. */}
+        <div style={{ position: 'relative', height: TINGGI_TRACK, width: 54, flexShrink: 0, marginTop: PAD_ATAS }}>
+          {tanda.map((v) => (
+            <span
+              key={v}
+              style={{
+                position: 'absolute',
+                right: 0,
+                top: TINGGI_TRACK - (v / yMaks) * TINGGI_TRACK - 7,
+                fontSize: 10,
+                lineHeight: '14px',
+                color: 'var(--color-text-tertiary)',
+                whiteSpace: 'nowrap',
+              }}
+              className="tnum"
+            >
+              {formatRupiahRingkas(v)}
+            </span>
+          ))}
+        </div>
+
+        <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
+          {/* Garis bantu, hairline dan padam, hanya setinggi area batang. */}
+          <div
+            aria-hidden="true"
+            style={{ position: 'absolute', top: PAD_ATAS, left: 0, right: 0, height: TINGGI_TRACK }}
+          >
+            {tanda.map((v) => (
+              <span
+                key={v}
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  top: TINGGI_TRACK - (v / yMaks) * TINGGI_TRACK,
+                  height: 1,
+                  background: v === 0 ? 'var(--color-border-default)' : 'var(--color-border-subtle)',
+                }}
+              />
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 4, position: 'relative' }}>
+            {minggu.map((m) => (
+              <Grup
+                key={m.ke}
+                minggu={m}
+                yMaks={yMaks}
+                terpilih={terpilih === m.ke}
+                disorot={sorot === m.ke}
+                onPilih={() => pilih(m.ke)}
+                onSorot={(v) => setSorot(v ? m.ke : null)}
+              />
+            ))}
+          </div>
+        </div>
       </div>
 
       <div className="table-scroll">
@@ -446,10 +463,10 @@ export function RekapMingguan({
             <tr style={{ borderTop: '1px solid var(--color-border-default)' }}>
               <th scope="row" style={{ ...td('left'), fontWeight: 600 }}>Total</th>
               <td className="tnum" style={{ ...td('right'), fontWeight: 600, color: 'var(--color-text-success)' }}>
-                {formatRupiah(minggu.reduce((a, m) => a + m.pemasukan, 0))}
+                {formatRupiah(totalMasuk)}
               </td>
               <td className="tnum" style={{ ...td('right'), fontWeight: 600 }}>
-                {formatRupiah(minggu.reduce((a, m) => a + m.pengeluaran, 0))}
+                {formatRupiah(totalKeluar)}
               </td>
               {adaSaving ? (
                 <td className="tnum" style={{ ...td('right'), fontWeight: 600 }}>
@@ -463,6 +480,73 @@ export function RekapMingguan({
           </tfoot>
         </table>
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ rincian -- */
+
+/**
+ * Catatan transaksi bisa panjang, dan tabel ini lebarnya mengikuti isi.
+ * Tanpa pembatas, satu catatan panjang melebarkan seluruh tabel.
+ */
+const potong: React.CSSProperties = {
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+};
+
+/** Daftar transaksi satu minggu, muncul saat minggunya diklik. */
+function Rincian({ minggu }: { minggu: Minggu }) {
+  if (minggu.isi.length === 0) {
+    return (
+      <p style={{ padding: '12px 0', fontSize: 13, color: 'var(--color-text-secondary)' }}>
+        Tidak ada transaksi pada {rentang(minggu.mulai, minggu.selesai)}.
+      </p>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 0 4px' }}>
+      <span style={{ fontWeight: 600, fontSize: 12, color: 'var(--color-text-secondary)' }}>
+        {minggu.isi.length} transaksi pada {rentang(minggu.mulai, minggu.selesai)}
+      </span>
+
+      {minggu.isi.map((t) => {
+        const masuk = t.kind === 'pemasukan';
+        const transfer = t.kind === 'transfer';
+        return (
+          <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span
+              aria-hidden="true"
+              style={{ fontSize: 16, lineHeight: '20px', flexShrink: 0, width: 20, textAlign: 'center' }}
+            >
+              {emojiKategori(t.categories?.name, t.kind)}
+            </span>
+            <span style={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <span style={{ fontSize: 13, fontWeight: 500, ...potong }}>
+                {transfer ? 'Transfer antar akun' : (t.categories?.name ?? '—')}
+              </span>
+              <span style={{ fontSize: 11, color: 'var(--color-text-secondary)', ...potong }}>
+                {formatTanggalPendek(t.occurred_on)}
+                {t.accounts?.name ? ` · ${t.accounts.name}` : ''}
+                {t.note ? ` · ${t.note}` : ''}
+              </span>
+            </span>
+            <span
+              className="tnum"
+              style={{
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                color: masuk ? 'var(--color-text-success)' : undefined,
+              }}
+            >
+              {transfer ? formatRupiah(t.amount) : formatSigned(t.amount, masuk)}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
