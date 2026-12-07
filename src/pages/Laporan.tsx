@@ -85,7 +85,7 @@ export function Laporan() {
                 <span aria-hidden="true">📅</span> Rekap per minggu
               </h2>
               <span style={{ fontSize: 13, color: 'var(--color-text-secondary)' }}>
-                Minggu 1 dimulai pada tanggal gajian, bukan Senin
+                Senin sampai Minggu. Klik satu minggu untuk melihat transaksinya
               </span>
             </div>
             {transaksi.isPending || !batas.data ? (
